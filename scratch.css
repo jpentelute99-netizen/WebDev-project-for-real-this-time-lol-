@@ -1,0 +1,37 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; background:#111e19; color:#f4f6ec; font-family:system-ui,sans-serif; line-height:1.6; --green:#d7ee9d; --muted:#d1d9ce; --border:#41564a }
+body { margin:0 }
+.shell { width:min(1160px,calc(100% - 2rem)); margin:auto }
+nav, footer { display:flex; align-items:center; gap:.7rem 1.65rem; flex-wrap:wrap; padding-block:1.2rem }
+nav { border-bottom:1px solid var(--border) }
+a { color:var(--green); text-underline-offset:.2em }
+a:hover { color:white }
+a:focus-visible { outline:2px solid white; outline-offset:4px }
+nav a { font-weight:650 }
+nav .callout { margin-left:auto }
+.lead { display:grid; grid-template-columns:1fr 1.22fr; gap:2rem; align-items:center; padding:clamp(2rem,6vw,5rem) 0 2.5rem }
+.kicker { font-size:.85rem; letter-spacing:.13em; color:var(--green); font-weight:750 }
+h1 { font:800 clamp(3rem,7vw,6rem)/.96 system-ui,sans-serif; letter-spacing:-.075em; margin:.6rem 0 1rem }
+h2 { font-size:clamp(1.55rem,3vw,2.25rem); line-height:1.13; margin:0 0 .7rem; letter-spacing:-.035em }
+p { margin:.5rem 0 1rem }
+.lead-copy p { max-width:31rem }
+figure { margin:0 }
+img { display:block; width:100%; height:auto; border-radius:.5rem }
+figcaption,.caption { color:var(--muted); font-size:.88rem; margin:.65rem 0 0 }
+.panel,.play { background:#1a2a22; border:1px solid var(--border); border-radius:.65rem; padding:clamp(1rem,3vw,2rem); margin-bottom:1.5rem }
+.drills { display:grid; grid-template-columns:1fr 1.1fr; gap:1.5rem; align-items:start }
+ol,ul { padding-left:1.4rem }
+ol { margin-top:0 }
+ol > li + li { margin-top:.7rem }
+iframe { display:block; width:100%; border:0; border-radius:.3rem; background:#f3f5ef }
+.video { aspect-ratio:16/9 }
+/* Keep Tableau’s fixed-size dashboard intact and let narrow screens pan. */
+.viz-scroll { overflow-x:auto; border-radius:.3rem; background:#fff }
+.viz-frame { width:1050px; height:721px; overflow:hidden }
+.viz { width:1500px; height:1030px; transform:scale(.7); transform-origin:top left }
+.play { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.8rem }
+.play p { margin-bottom:0 }
+.callout { display:inline-block; background:var(--green); color:#172319; font-weight:750; padding:.65rem 1rem; border-radius:.3rem; text-decoration:none; white-space:nowrap }
+.callout:hover { background:white; color:#172319 }
+footer { border-top:1px solid var(--border) }
+@media (max-width:760px) { .lead,.drills { grid-template-columns:1fr } nav .callout { margin-left:0 } }

@@ -1,0 +1,30 @@
+:root { color-scheme: light; --navy:#102738; --green:#126150; --paper:#f7f8f4; --ink:#142836; --muted:#455963; --line:#ced9d7 }
+* { box-sizing:border-box }
+html { scroll-padding-top:1rem }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 system-ui,sans-serif }
+a { color:inherit }
+a:focus-visible { outline:3px solid #b8802c; outline-offset:5px }
+.wrap { width:min(1080px, calc(100% - 3rem)); margin:auto }
+.bar { background:var(--navy); color:#eef7f6; border-bottom:1px solid #426065 }
+.bar .wrap { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.7rem 1.8rem; padding-block:1rem }
+.bar a { text-decoration:none; font-weight:650 }
+.bar a:hover { text-decoration:underline }
+nav { display:flex; gap:clamp(.8rem, 3vw, 2rem); flex-wrap:wrap }
+.hero { color:#fff; background:linear-gradient(115deg,#102738 25%,#164c48); padding:clamp(3.5rem,8vw,7rem) 0 }
+.eyebrow { color:#c0eadb; font-weight:750; font-size:.88rem; letter-spacing:.13em; margin:0 0 1.4rem }
+h1 { font:normal clamp(3.25rem,10vw,7rem)/.94 Georgia,serif; letter-spacing:-.055em; margin:0 }
+.intro { max-width:36rem; color:#e0efee; font-size:1.13rem; margin:1.5rem 0 }
+.button { display:inline-block; background:#cfecde; color:#112f2b; font-weight:750; text-decoration:none; padding:.65rem 1.15rem; border-radius:.25rem }
+.button:hover { background:white }
+.resume { padding:3.5rem 0; display:grid; grid-template-columns:1.9fr 1fr; gap:clamp(2rem,6vw,5rem) }
+h2 { font:normal 2rem/1.2 Georgia,serif; margin:0 0 1.15rem; padding-bottom:.8rem; border-bottom:1px solid var(--line) }
+h3 { font-size:1.08rem; margin:0 }
+p { margin:.35rem 0 0 }
+article + article, aside section + section { margin-top:1.6rem }
+article { padding-bottom:.25rem }
+.role { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.15rem 1rem }
+.role span { color:var(--muted); font-size:.9rem }
+.org { color:var(--green); font-weight:650 }
+ul { padding-left:1.2rem }
+footer { border-top:1px solid var(--line); color:var(--muted); padding:1.35rem 0 }
+@media (max-width:700px) { .resume { grid-template-columns:1fr; padding:2.5rem 0 } }

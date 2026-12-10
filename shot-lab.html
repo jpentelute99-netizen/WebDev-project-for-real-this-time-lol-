@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shot Lab | Lacrosse Field Notes</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:dark; --lime:#e4f796; --muted:#cfdbcc }
+body { margin:0; background:#101c16; color:#f6f8f2; font:1rem/1.55 system-ui,sans-serif }
+main { width:min(850px,calc(100% - 2rem)); margin:auto; padding:1.25rem 0 2rem }
+a { color:var(--lime); text-underline-offset:.2em }
+h1 { font-size:clamp(2.8rem,8vw,5rem); letter-spacing:-.075em; line-height:1; margin:1.15rem 0 .55rem }
+.intro { color:var(--muted); margin:.5rem 0 1.1rem }
+.scoreboard { display:flex; flex-wrap:wrap; gap:1rem 2rem; padding:.8rem 1rem; background:#22372a; border:1px solid #4b6250; border-radius:.65rem .65rem 0 0 }
+.scoreboard span { font-weight:750; color:var(--lime) }
+.field {
+  background:linear-gradient(#8bb6d2,#e1edf2 35%,#37583c 35%,#37583c 38%,transparent 38%),repeating-linear-gradient(0deg,#2e5737 0 26px,#325e3b 26px 52px);
+  border:1px solid #4b6250; padding:clamp(2rem,7vw,4rem) clamp(.55rem,6vw,3.5rem);
+  position:relative; isolation:isolate;
+}
+.field::before {
+  content:""; position:absolute; inset:49% 3% 6%; border:2px solid #e0e8da;
+  border-radius:50%; transform:perspective(200px) rotateX(26deg); z-index:-1;
+}
+.goal {
+  position:relative; isolation:isolate; width:min(100%,620px); margin:auto; display:grid;
+  grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr);
+  aspect-ratio:1.8; min-height:155px; padding:.3rem; gap:.1rem;
+  border:clamp(5px,1.2vw,11px) solid #ed7942; border-bottom-width:0; border-radius:.65rem .65rem 0 0;
+  background:linear-gradient(155deg,#102a21bb,#26392488),repeating-linear-gradient(45deg,transparent 0 12px,#e2ebdd99 12px 13px,transparent 13px 24px),repeating-linear-gradient(-45deg,transparent 0 12px,#e2ebdd99 12px 13px,transparent 13px 24px);
+  box-shadow:inset 0 3px #ffd2aa,inset 4px 0 #a94423,inset -4px 0 #a94423,0 12px 14px #142a20aa;
+}
+.goal::before {
+  content:""; position:absolute; inset:10% 13% 0; clip-path:polygon(0 0,100% 0,89% 100%,11% 100%);
+  background:repeating-linear-gradient(45deg,transparent 0 8px,#eef4e955 8px 9px),repeating-linear-gradient(-45deg,transparent 0 8px,#eef4e955 8px 9px),#142d20;
+  z-index:-2;
+}
+.goalie {
+  position:absolute; pointer-events:none; width:28%; height:83%; bottom:-3%; left:50%;
+  transform:translateX(-50%); transition:left 140ms ease-out; z-index:-1;
+  filter:drop-shadow(0 5px 5px #101b18);
+}
+.goalie svg { width:100%; height:100%; overflow:visible }
+button { font:inherit; font-weight:750; cursor:pointer }
+button:focus-visible,a:focus-visible { outline:3px solid white; outline-offset:3px }
+.target { display:grid; place-items:center; background:transparent; border:1px solid transparent; border-radius:.4rem; color:white; padding:.2rem }
+.target span { display:grid; place-items:center; width:2rem; height:2rem; border:1px solid #edf6e0; border-radius:50%; background:#15271dda; font-size:.87rem }
+.target.covered span { background:#73381ed9; border-style:dashed }
+.target:hover:not(:disabled) { border-color:#dcf290; background:#d4f58526 }
+.target.scored span { background:#d5ee8d; color:#172413 }
+.target:disabled { cursor:default }
+.ball { position:absolute; display:none; width:20px; height:20px; border-radius:50%; background:#fff8df; box-shadow:0 0 0 1px #202720,0 4px 8px #1119; pointer-events:none; z-index:3 }
+.clock { display:flex; align-items:center; gap:.65rem; padding:.65rem 0 0; color:var(--muted) }
+progress { accent-color:var(--lime); width:min(15rem,55%); height:1rem }
+@media (prefers-reduced-motion:reduce) { .goalie { transition:none } }
+.controls { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin-top:1rem }
+.controls button { padding:.6rem 1rem; border:1px solid #b1c7ac; border-radius:.3rem; background:#21352a; color:white }
+#advance { background:var(--lime); color:#192616 }
+#advance:disabled { background:#435344; color:#e1e7dc; cursor:default }
+#status { margin:1rem 0 0; color:var(--muted); min-height:3.2rem }
+</style>
+</head>
+<body>
+<main>
+<a href="scratch.html">Back to Lacrosse Field Notes</a>
+<h1>Shot Lab</h1>
+<p class="intro">Take ten shots from the crease. Click an open spot or press 1–6 before the shot clock runs out. Dashed targets are covered, and the goalie moves faster later in the round. Corners and alternating high and low goals earn more points.</p>
+<div class="scoreboard"><div>Shot <span id="shot">0 / 10</span></div><div>Goals <span id="goals">0</span></div><div>Points <span id="points">0</span></div><div>Personal best <span id="best">0</span></div></div>
+<div class="field" id="field">
+  <div class="goal" role="group" aria-label="Six shooting targets">
+    <div class="goalie" aria-hidden="true">
+      <svg viewBox="0 0 100 115">
+        <ellipse cx="46" cy="109" rx="30" ry="5" fill="#101d17" opacity=".7"/>
+        <path d="M39 66 27 96 18 106M53 67 63 94 75 105" fill="none" stroke="#182634" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="m19 105-9 2m64-2 8 2" stroke="#ece6d5" stroke-width="6" stroke-linecap="round"/>
+        <path d="M32 34Q47 28 60 35L60 61Q51 77 33 68Z" fill="#304f72" stroke="#9bb4c8" stroke-width="2"/>
+        <path d="m33 39-11 14-7-7m42-6 11 14 9-10" fill="none" stroke="#496d91" stroke-width="9" stroke-linecap="round"/>
+        <path d="M37 15Q41 5 51 8Q65 11 63 24L53 34 41 29Z" fill="#f3ebd7" stroke="#203343" stroke-width="2"/>
+        <path d="M48 17h16l-5 13H49zM50 17v12m5-12v12m5-12-2 11m-10-7h14m-13 4h11" fill="#203343" stroke="#879da7" stroke-width=".9"/>
+        <path d="M75 45 87 8M74 48 64 83" fill="none" stroke="#e3d0a5" stroke-width="3"/>
+        <path d="M87 14Q74 8 83-3Q91-11 99-3Q107 7 87 14Z" fill="#263e41" stroke="#e9debd" stroke-width="2"/>
+        <path d="m81 0 16 7M84-4l15 7M81 5l12 6m-6-16-5 12m10-13-5 16m10-13-4 12" stroke="#b8cbd0" stroke-width=".75"/>
+        <circle cx="76" cy="46" r="5" fill="#f1e5cc"/>
+      </svg>
+    </div>
+    <button class="target" data-zone="0" data-name="Top left" aria-label="1, top left"><span>1</span></button>
+    <button class="target" data-zone="1" data-name="Top center" aria-label="2, top center"><span>2</span></button>
+    <button class="target" data-zone="2" data-name="Top right" aria-label="3, top right"><span>3</span></button>
+    <button class="target" data-zone="3" data-name="Low left" aria-label="4, low left"><span>4</span></button>
+    <button class="target" data-zone="4" data-name="Low center" aria-label="5, low center"><span>5</span></button>
+    <button class="target" data-zone="5" data-name="Low right" aria-label="6, low right"><span>6</span></button>
+  </div>
+  <div class="ball" aria-hidden="true"></div>
+</div>
+<div class="clock"><label for="clock">Shot clock</label><progress id="clock" max="100" value="100"></progress></div>
+<div class="controls"><button id="advance" type="button">Start round</button><button id="restart" type="button" hidden>Restart round</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const targets = [...document.querySelectorAll('.target')];
+const advance = document.querySelector('#advance');
+const status = document.querySelector('#status');
+const roundLength = 10;
+const storageKey = 'lacrosse-shot-lab-best';
+let best = 0;
+try { best = Number(localStorage.getItem(storageKey)) || 0; } catch {}
+const goalie = document.querySelector('.goalie');
+const ball = document.querySelector('.ball');
+const field = document.querySelector('#field');
+const clock = document.querySelector('#clock');
+const restartButton = document.querySelector('#restart');
+let shot, goals, points, previousHeight, covered, lane, goalieTimer, clockTimer, flight, resolved;
+
+function renderScore() {
+  document.querySelector('#shot').textContent = shot + ' / ' + roundLength;
+  document.querySelector('#goals').textContent = goals;
+  document.querySelector('#points').textContent = points;
+  document.querySelector('#best').textContent = best;
+}
+function shiftGoalie() {
+  lane = lane === undefined ? Math.floor(Math.random() * 3) : (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+  goalie.style.left = (lane * (100 / 3) + 100 / 6) + '%';
+  const top = Math.random() < .5;
+  covered = new Set([lane, lane + 3, (lane === 2 ? 1 : lane + 1) + (top ? 0 : 3)]);
+  for (const [index, target] of targets.entries()) {
+    target.classList.toggle('covered', covered.has(index));
+    target.setAttribute('aria-label', (index + 1) + ', ' + target.dataset.name + ', ' + (covered.has(index) ? 'covered' : 'open'));
+  }
+}
+function prepareShot() {
+  clearInterval(goalieTimer);
+  clearInterval(clockTimer);
+  flight?.cancel();
+  ball.style.display = 'none';
+  advance.textContent = 'Next shot';
+  restartButton.hidden = false;
+  resolved = false;
+  for (const target of targets) {
+    target.disabled = false;
+    target.classList.remove('scored');
+  }
+  advance.disabled = true;
+  renderScore();
+  shiftGoalie();
+  goalieTimer = setInterval(shiftGoalie, 1150 - shot * 52);
+  const duration = 5600 - shot * 155;
+  const start = performance.now();
+  clock.value = 100;
+  clockTimer = setInterval(() => {
+    clock.value = Math.max(0, 100 * (1 - (performance.now() - start) / duration));
+    if (clock.value === 0) shoot();
+  }, 35);
+  status.textContent = 'Find an opening before the shot clock runs out.';
+}
+function shoot(zone) {
+  if (resolved) return;
+  resolved = true;
+  clearInterval(goalieTimer);
+  clearInterval(clockTimer);
+  for (const target of targets) target.disabled = true;
+
+  const expired = zone === undefined;
+  if (!expired) animateShot(targets[zone]);
+  let result = expired ? 'Shot clock expired.' : 'Saved. The goalie covered that spot.';
+  if (expired || covered.has(zone)) {
+    previousHeight = undefined;
+  } else {
+    const height = Math.floor(zone / 3);
+    const bonus = previousHeight !== undefined && height !== previousHeight ? 1 : 0;
+    const earned = (zone % 3 === 1 ? 1 : 2) + bonus;
+    goals++;
+    points += earned;
+    previousHeight = height;
+    targets[zone].classList.add('scored');
+    result = 'Goal! +' + earned + (bonus ? ' points, including the high/low bonus.' : earned === 1 ? ' point.' : ' points.');
+  }
+  if (shot === roundLength) {
+    if (points > best) {
+      best = points;
+      try { localStorage.setItem(storageKey, String(best)); } catch {}
+    }
+    result += ' Final score: ' + points + ' points from ' + goals + ' of ' + roundLength + ' shots.';
+    restartButton.focus();
+  } else {
+    advance.disabled = false;
+    advance.focus();
+  }
+  status.textContent = result;
+  renderScore();
+}
+function animateShot(target) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const bounds = field.getBoundingClientRect();
+  const aim = target.getBoundingClientRect();
+  const x = aim.left + aim.width / 2 - bounds.left;
+  const y = aim.top + aim.height / 2 - bounds.top;
+  ball.style.display = 'block';
+  ball.style.left = '0';
+  ball.style.top = '0';
+  flight = ball.animate([
+    { transform: `translate(${bounds.width * .58}px, ${bounds.height - 19}px) scale(1.15)` },
+    { transform: `translate(${x - 10}px, ${y - 10}px) scale(.38)` }
+  ], { duration: 255, easing: 'cubic-bezier(.18,.72,.27,1)', fill: 'forwards' });
+}
+function restart() {
+  shot = 1;
+  goals = 0;
+  points = 0;
+  previousHeight = undefined;
+  prepareShot();
+}
+for (const target of targets) target.addEventListener('click', () => shoot(Number(target.dataset.zone)));
+advance.addEventListener('click', () => {
+  if (!shot) {
+    restart();
+  } else {
+    shot++;
+    prepareShot();
+  }
+  targets[0].focus();
+});
+restartButton.addEventListener('click', () => {
+  restart();
+  targets[0].focus();
+});
+document.addEventListener('keydown', event => {
+  if (!event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey && /^[1-6]$/.test(event.key)) {
+    shoot(Number(event.key) - 1);
+  }
+});
+shot = 0;
+resolved = true;
+for (const target of targets) target.disabled = true;
+document.querySelector('#best').textContent = best;
+status.textContent = 'Start the round when you’re ready.';
+</script>
+</body>
+</html>
